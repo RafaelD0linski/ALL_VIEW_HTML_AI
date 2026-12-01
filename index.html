@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia Migração Axway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: guia de trabalho, direto, de consulta rápida
+   IDEA: um cartão de procedimento colado ao lado do monitor — regra, caminhos, checklist
+   PICTURE: árvore de decisão "quem chama?" → direta ou Axway, grande no topo
+   COLOUR and TYPE: branco, tinta #0b0b10, verde sinal #00a862 em faixa cheia; Space Grotesk + Inter
+   LAYOUT: título + busca, faixa verde com a árvore, depois seções filtráveis */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mut:light-dark(#555a63,#9fb3a7);--line:light-dark(#e3e6ea,#1d3328);--sig:#00a862;--sigink:#04170d;--mist:light-dark(#eafaf2,#0d2419);--warn:light-dark(#b4530a,#ffb26b);--card:light-dark(#ffffff,#0b1d14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:26px;margin-bottom:14px}h3{font-size:18px;margin-bottom:6px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header p{color:var(--mut);max-width:68ch;margin:10px 0 18px}
+.search{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search input{flex:1 1 280px;font:16px Inter,sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
+.search input:focus{outline:none;border-color:var(--sig)}
+.search small{color:var(--mut)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.nav a:hover,.nav a:focus-visible{border-color:var(--sig);outline:none}
+.hero{background:var(--sig);color:var(--sigink)}
+.rule{font-family:"Space Grotesk",sans-serif;font-size:clamp(20px,2.6vw,28px);font-weight:600;max-width:60ch;margin:0 0 22px}
+.tree{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;position:relative}
+.q{grid-column:1/-1;justify-self:center;background:var(--sigink);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;text-align:center;font-family:"Space Grotesk",sans-serif;font-size:19px}
+.arrows{grid-column:1/-1;height:34px;position:relative}
+.arrows svg{position:absolute;inset:0;width:100%;height:100%}
+.path{background:#fff;color:#0b0b10;border-radius:14px;padding:18px 20px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.path h3{font-size:21px}.path .tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.direct .tag{background:#eafaf2;color:#00753f}.axway .tag{background:#0b0b10;color:#fff}
+.path ul{margin:8px 0 0;padding-left:18px}.path li{margin:4px 0}
+.path .no{color:#555a63;font-size:14px;margin-top:10px}
+section.band{border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card p{margin:4px 0;color:var(--mut)}
+.check{list-style:none;padding:0;margin:0}
+.check li{border-bottom:1px solid var(--line)}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;cursor:pointer;min-height:44px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--sig);flex:none}
+.check input:checked+span{color:var(--mut);text-decoration:line-through}
+.check b{font-weight:600}
+.step{font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--sig);margin:18px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ok{background:var(--mist);color:var(--sig)}.tbd{background:light-dark(#fff2e5,#2b1a08);color:var(--warn)}
+.note{border-left:4px solid var(--warn);padding:10px 14px;background:light-dark(#fff8f0,#1c1309);border-radius:0 8px 8px 0;margin:14px 0}
+.hide{display:none!important}
+.empty{color:var(--mut);padding:20px 0}
+.reset{font:14px Inter,sans-serif;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;margin-top:12px}
+.reset:focus-visible{outline:2px solid var(--sig)}
+footer{color:var(--mut);font-size:14px}
+html{scroll-padding-top:20px}
+@media(max-width:600px){.tree{grid-template-columns:minmax(0,1fr)}.arrows{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.path{transition:transform .2s}.path:hover{transform:translateY(-2px)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>Migração CA Gateway → Axway</h1>
+  <p>Tudo o que hoje passa pelo CA Gateway sai dele. Cada chamada vira <b>direta</b> ou passa pelo <b>Axway</b>. O DataPower está fora do escopo.</p>
+  <div class="search">
+    <input id="q" type="search" placeholder="Pesquisar: KeyId, POST, namespace, Swagger, Dynatrace…" aria-label="Pesquisar no guia">
+    <small id="count"></small>
+  </div>
+  <nav class="nav" aria-label="Seções">
+    <a href="#regra">Regra</a><a href="#checklist">Checklist</a><a href="#endpoints">Meus endpoints</a><a href="#pendencias">Pendências</a><a href="#glossario">Glossário</a><a href="#materiais">Materiais e contatos</a>
+  </nav>
+</div></header>
+
+<div class="band hero" id="regra" data-s><div class="wrap">
+  <p class="rule">A pergunta que decide tudo: quem chama esta API está no mesmo namespace?</p>
+  <div class="tree">
+    <div class="q">Quem consome o endpoint?</div>
+    <div class="arrows" aria-hidden="true"><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M50 0 V12 H25 V34 M50 12 H75 V34" fill="none" stroke="#04170d" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
+    <div class="path direct">
+      <span class="tag">Mesmo namespace · BSAD5 sise-srv ↔ sise-bff</span>
+      <h3>Chamada direta</h3>
+      <ul>
+        <li>Troca a URL do CA Gateway pela URL da aplicação (<code>apps TI</code> em DSV)</li>
+        <li>Remove a geração de token</li>
+        <li><b>GET continua GET</b></li>
+        <li>Não publica Swagger no Axway</li>
+      </ul>
+      <p class="no">Em HML, chamar <code>apps HML</code> direto não funciona mais.</p>
+    </div>
+    <div class="path axway">
+      <span class="tag">Outro namespace · BSAD3 ↔ BSAD5, FED → BFF, Pega, parceiro</span>
+      <h3>Passa pelo Axway</h3>
+      <ul>
+        <li>URL vira <code>api1.dsv.bradseg…</code> / <code>api1.hml…</code></li>
+        <li>Sai o bearer token, entra o header <code>KeyId</code></li>
+        <li><b>GET com parâmetro na URL vira POST com body</b>, nos dois lados</li>
+        <li>Publica o Swagger da API no Axway</li>
+      </ul>
+      <p class="no">Sem o <code>KeyId</code>, o Axway responde 401.</p>
+    </div>
+  </div>
+</div></div>
+
+<section class="band" id="checklist" data-s><div class="wrap">
+  <h2>Checklist por aplicação</h2>
+  <p style="color:var(--mut);margin-top:-6px">As marcações ficam salvas neste navegador.</p>
+  <ul class="check" id="cl"></ul>
+  <button class="reset" id="reset" type="button">Desmarcar tudo</button>
+</div></section>
+
+<section class="band" id="endpoints" data-s><div class="wrap">
+  <h2>Meus endpoints</h2>
+  <table class="stack">
+    <thead><tr><th>Endpoint</th><th>Situação</th><th>Caminho provável</th><th>O que fazer</th></tr></thead>
+    <tbody id="ep"></tbody>
+  </table>
+  <div class="note">A <code>sise-srv-comercializacao-viagem-cotacao</code> provavelmente é a aplicação que o Jackson mostrou já migrada: ela gerava token para chamar cotação, proposta e produto e agora chama direto. Confirme com ele e use como modelo.</div>
+</div></section>
+
+<section class="band" id="pendencias" data-s><div class="wrap">
+  <h2>Pendências do time</h2>
+  <div class="grid" id="pd"></div>
+</div></section>
+
+<section class="band" id="glossario" data-s><div class="wrap">
+  <h2>Glossário (nomes deformados nas transcrições)</h2>
+  <table class="stack">
+    <thead><tr><th>Você vai ouvir/ler</th><th>Significa</th></tr></thead>
+    <tbody id="gl"></tbody>
+  </table>
+</div></section>
+
+<section class="band" id="materiais" data-s><div class="wrap">
+  <h2>Materiais e contatos</h2>
+  <div class="grid" id="mt"></div>
+</div></section>
+
+<p class="band empty hide" id="none">Nada encontrado. Tente outra palavra.</p>
+
+<footer class="band"><div class="wrap">Resumo das reuniões de kickoff (Jackson + time) e alinhamento interno. Itens marcados “a confirmar” ainda não foram validados com o cliente.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const steps=[
+ ['1. Mapear',[
+  'Abrir os PDFs de arquitetura (pasta MA) e a planilha de consumidores',
+  'Listar <b>quem chama</b> a aplicação e <b>quem ela chama</b>',
+  'Conferir no Dynatrace de produção quem bate no endpoint (pode ter consumidor não mapeado)',
+  'Verificar se o Pega consome a API (falar com o Luiz)']],
+ ['2. Decidir o caminho',[
+  'Para cada chamada: mesmo namespace → <b>direta</b>; fora → <b>Axway</b>',
+  'Na dúvida sobre namespace, confirmar com o Jackson antes de codar']],
+ ['3a. Chamada direta',[
+  'Trocar URL do CA Gateway pela URL da aplicação (<code>apps TI</code>)',
+  'Remover a geração de token',
+  'Anotar se o endpoint direto fica sem nenhuma autenticação (levantamento interno de segurança)']],
+ ['3b. Via Axway',[
+  'Trocar URL para <code>api1.dsv.bradseg…</code> / <code>api1.hml…</code>',
+  'Remover chamada ao endpoint de token e o bearer',
+  'Adicionar header <code>KeyId</code> (pedir a credencial ao Jackson)',
+  'GET com parâmetro na URL → POST com body, no consumidor <b>e</b> no provedor',
+  'Publicar o Swagger da API no Axway']],
+ ['4. Testar e desligar',[
+  'Testar em DSV e HML, de ponta a ponta, por fluxo (ex.: emissão do viagem)',
+  'Implantar em produção',
+  'Antes de desligar, checar no Dynatrace se ainda há chamadas caindo no CA Gateway',
+  'Pedir a desativação do endpoint no CA Gateway (DSV e HML primeiro)',
+  'Se algo quebrar: reativar, mapear o consumidor esquecido e corrigir']]
+];
+let n=0;
+document.getElementById('cl').innerHTML=steps.map(([t,items])=>`<li class="step" data-i style="border:0">${t}</li>`+items.map(x=>{n++;return `<li data-i><label><input type="checkbox" id="c${n}"><span>${x}</span></label></li>`}).join('')).join('');
+let saved={};try{saved=JSON.parse(localStorage.getItem('axway-cl')||'{}')}catch(e){}
+for(const b of document.querySelectorAll('#cl input')){b.checked=!!saved[b.id];b.addEventListener('change',()=>{saved[b.id]=b.checked;try{localStorage.setItem('axway-cl',JSON.stringify(saved))}catch(e){}})}
+document.getElementById('reset').addEventListener('click',()=>{saved={};try{localStorage.removeItem('axway-cl')}catch(e){}for(const b of document.querySelectorAll('#cl input'))b.checked=false});
+
+const eps=[
+ ['/SISE-ComunicadoSinistro/api/v1 e /v2','ok','Já exposta no Axway','Axway','Ajustar os <b>consumidores</b>: URL do Axway + <code>KeyId</code> + GET→POST se tiver parâmetro na URL'],
+ ['/SISE-CotacaoPrest/v1/*','ok','Já exposta no Axway','Axway','Ajustar consumidores (prestamista: cancelamento, consultar seguro, cotação, emissão)'],
+ ['sise-srv-seguro-viagem-cotacao','tbd','Mapear consumidores','Direta para BSAD5 sise-srv/sise-bff; Axway para BSAD3, FED, Pega e outros','Listar quem chama e aplicar a regra'],
+ ['sise-srv-seguro-viagem-produto','tbd','Mapear consumidores','Idem','Listar quem chama e aplicar a regra'],
+ ['sise-srv-seguro-viagem-proposta','tbd','Mapear consumidores','Idem','Listar quem chama e aplicar a regra']
+];
+document.getElementById('ep').innerHTML=eps.map(e=>`<tr data-i><td><code>${esc(e[0])}</code></td><td><span class="pill ${e[1]}">${esc(e[2])}</span></td><td>${esc(e[3])}</td><td>${e[4]}</td></tr>`).join('');
+
+const pd=[
+ ['Namespace: confirmado','BSAD5 <code>sise-srv</code> e <code>sise-bff</code> estão no mesmo namespace (chamada direta). BSAD3 ↔ BSAD5 e FED → BFF passam pelo Axway.'],
+ ['Acesso de rede ao Axway','Ninguém acessou o Axway pela rede da Sistran (com ou sem VPN). Alisson fala com Caio e Sperotto e pede liberação de rede.'],
+ ['Consumidores escondidos','Anderson levanta via Dynatrace de produção quem chama cada endpoint.'],
+ ['Lado do Pega','Luiz verifica com Tomaz e o pessoal do COE como mapear o que o Pega consome (não há exportação simples).'],
+ ['Segurança das chamadas diretas','Muitas SRVs não têm autenticação. Levantar internamente quais ficam abertas antes de levar ao cliente (possível projeto à parte).'],
+ ['Constituição do projeto','Samuel monta um arquivo de premissas padrão para usar no Kiro/Cursor.'],
+ ['Escopo dinâmico','A lista de aplicações não é completa. Aplicações novas que aparecerem podem virar aditivo de prazo e custo.']
+];
+document.getElementById('pd').innerHTML=pd.map(p=>`<div class="card" data-i><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join('');
+
+const gl=[
+ ['Alexandre, Alex, Alexway, axie, access, Atila','Axway (o novo gateway)'],
+ ['Seagate, CI/CIA/Sec/Car Gateway, CA','CA Gateway (o gateway que sai)'],
+ ['rosa','ROSA: OpenShift na AWS, onde as aplicações já rodam'],
+ ['Dyna 3, Lima 3, Ana Trace, Dynatrice','Dynatrace (monitoração)'],
+ ['QID, key ID, API key, XAPI key','Header <code>KeyId</code> exigido pelo Axway'],
+ ['apps TI / apps HML','URL direta da aplicação em DSV / HML'],
+ ['api1.dsv / api1.hml','URL do Axway em DSV / HML'],
+ ['bessar/VSD de 3 e de 5','BSAD3 e BSAD5: gerações das aplicações, em namespaces diferentes'],
+ ['FED','Front-end. FED → BFF é comunicação externa (Axway)'],
+ ['MA, DDI, DDA, RTM, change','Modelagem de arquitetura e registros de mudança que mostram quem chama quem']
+];
+document.getElementById('gl').innerHTML=gl.map(g=>`<tr data-i><td>${esc(g[0])}</td><td>${g[1]}</td></tr>`).join('');
+
+const mt=[
+ ['Pasta “Migração Axway”','Na Sistransferência (pasta do Jefferson): planilha de consumidores, escopo macro e a pasta MA com 15 PDFs de arquitetura.'],
+ ['Collection do Postman','Jackson mandou no chat da reunião: exemplo Gera PAC em DSV e HML com <code>KeyId</code> (e 401 sem ele).'],
+ ['Jackson Lemes','Dedicado ao projeto. Gera as credenciais <code>KeyId</code>, confirma namespaces e mapeamentos. Pode chamar a qualquer hora.'],
+ ['Anderson','Análise das aplicações e acesso ao Dynatrace de produção.'],
+ ['Alisson','Ponte com o cliente: namespaces, rede, Caio e Sperotto.'],
+ ['Prioridade (João)','Começar pelas aplicações menores e mais conhecidas, com entregas parciais rápidas.']
+];
+document.getElementById('mt').innerHTML=mt.map(m=>`<div class="card" data-i><h3>${m[0]}</h3><p>${m[1]}</p></div>`).join('');
+
+const q=document.getElementById('q'),count=document.getElementById('count'),none=document.getElementById('none');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function filter(){
+  const t=norm(q.value.trim());let hits=0;
+  for(const s of document.querySelectorAll('[data-s]')){
+    if(s.id==='regra'){const m=!t||norm(s.textContent).includes(t);s.classList.toggle('hide',!m);if(m&&t)hits++;continue}
+    let any=false;
+    for(const i of s.querySelectorAll('[data-i]')){const m=!t||norm(i.textContent).includes(t);i.classList.toggle('hide',!m);if(m){any=true;if(t)hits++}}
+    if(t&&s.id==='checklist'){for(const st of s.querySelectorAll('.step')){let nx=st.nextElementSibling,keep=norm(st.textContent).includes(t);while(nx&&!nx.classList.contains('step')){if(!nx.classList.contains('hide'))keep=true;nx=nx.nextElementSibling}st.classList.toggle('hide',!keep)}}
+    s.classList.toggle('hide',!!t&&!any);
+  }
+  count.textContent=t?hits+' resultado'+(hits===1?'':'s'):'';
+  none.classList.toggle('hide',!t||hits>0);
+}
+q.addEventListener('input',filter);
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus()}});
+}
+</script>
+</body>
+</html>
